@@ -67,9 +67,11 @@ def _como_payload(linha: dict) -> dict | None:
 def _data_br(submitted_at: str) -> str | None:
     try:
         dt = datetime.fromisoformat(submitted_at.replace("Z", "+00:00"))
-    except ValueError:
+        # Resposta parcial pode vir com data "0001-01-01": converter o fuso estoura o intervalo.
+        local = dt.astimezone(FUSO_BR)
+    except (ValueError, OverflowError):
         return None
-    return dt.astimezone(FUSO_BR).strftime("%d/%m/%Y %H:%M:%S")
+    return local.strftime("%d/%m/%Y %H:%M:%S")
 
 
 def payload_para_registro(payload: dict) -> tuple[dict | None, str]:
