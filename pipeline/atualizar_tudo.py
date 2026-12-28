@@ -41,6 +41,7 @@ from fetch_indecx import fetch_and_save
 from indecx_client import IndecxConfigurationError
 from protecao import cifrar_arquivo, decifrar_arquivo, obter_senha
 from filtro_posmed import filtrar_posmed
+from identificacao import limpar_identificacao
 from fonte_typeform import carregar_linhas as carregar_linhas_typeform
 from fonte_typeform import rows_do_typeform
 from mesclar import mesclar_por_id, rotular_pendentes
@@ -218,6 +219,9 @@ def main() -> int:
         if fora:
             cursos = ", ".join(f"{n}x {c}" for c, n in sorted(fora.items()))
             report.append(f"  Filtro Pós-Med: {sum(fora.values())} resposta(s) removida(s): {cursos}.")
+        data_feedback, protegidos = limpar_identificacao(data_feedback)
+        if protegidos:
+            report.append(f"  Identificação: {protegidos} comentário(s) com e-mail/CPF/telefone protegido(s).")
         data = {
             "DATA_GERAL": data_geral,
             "DATA_ITENS": data_itens,
