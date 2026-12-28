@@ -40,6 +40,7 @@ from config import DADOS_FONTE_DIR, DATA_ENC_PATH, DATA_JS_PATH, INDEX_HTML_PATH
 from fetch_indecx import fetch_and_save
 from indecx_client import IndecxConfigurationError
 from protecao import cifrar_arquivo, decifrar_arquivo, obter_senha
+from filtro_posmed import filtrar_posmed
 from fonte_typeform import carregar_linhas as carregar_linhas_typeform
 from fonte_typeform import rows_do_typeform
 from mesclar import mesclar_por_id, rotular_pendentes
@@ -212,6 +213,11 @@ def main() -> int:
                 f"  Mescla: histórico mantido ({len(ant_geral)} respostas já gravadas); "
                 f"{n_rot} rótulo(s) de turma atualizado(s)."
             )
+        # Só Pós-Med: aplicado DEPOIS da mescla, para limpar também o histórico já gravado.
+        data_geral, data_itens, data_feedback, fora = filtrar_posmed(data_geral, data_itens, data_feedback)
+        if fora:
+            cursos = ", ".join(f"{n}x {c}" for c, n in sorted(fora.items()))
+            report.append(f"  Filtro Pós-Med: {sum(fora.values())} resposta(s) removida(s): {cursos}.")
         data = {
             "DATA_GERAL": data_geral,
             "DATA_ITENS": data_itens,
