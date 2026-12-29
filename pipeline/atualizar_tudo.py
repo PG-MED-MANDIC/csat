@@ -200,20 +200,20 @@ def main() -> int:
         data_geral = build_data_geral(rows, di_turma_map)
         data_itens = build_data_itens(rows)
         data_feedback = build_data_feedback(rows, di_turma_map)
-        if linhas_typeform:
-            # Mescla incremental: mantém o histórico de data.js, substitui o que veio de novo (por
-            # db-id) e atualiza rótulos de turma antigos que estavam no nome de reserva.
-            ant_geral = read_const(DATA_JS_PATH, "DATA_GERAL")
-            ant_itens = read_const(DATA_JS_PATH, "DATA_ITENS")
-            ant_feedback = read_const(DATA_JS_PATH, "DATA_FEEDBACK")
-            n_rot = rotular_pendentes(ant_geral, di_turma_map) + rotular_pendentes(ant_feedback, di_turma_map)
-            data_geral = mesclar_por_id(ant_geral, data_geral, "db-id")
-            data_itens = mesclar_por_id(ant_itens, data_itens, "db-id")
-            data_feedback = mesclar_por_id(ant_feedback, data_feedback, "db_id")
-            report.append(
-                f"  Mescla: histórico mantido ({len(ant_geral)} respostas já gravadas); "
-                f"{n_rot} rótulo(s) de turma atualizado(s)."
-            )
+        # Mescla incremental SEMPRE, com ou sem Typeform: mantém o histórico de data.js, substitui o que
+        # veio de novo (por db-id) e atualiza rótulos de turma antigos que estavam no nome de reserva.
+        # A exportação do Indecx só traz os últimos 365 dias: sem a mescla, o que é mais antigo se perde.
+        ant_geral = read_const(DATA_JS_PATH, "DATA_GERAL")
+        ant_itens = read_const(DATA_JS_PATH, "DATA_ITENS")
+        ant_feedback = read_const(DATA_JS_PATH, "DATA_FEEDBACK")
+        n_rot = rotular_pendentes(ant_geral, di_turma_map) + rotular_pendentes(ant_feedback, di_turma_map)
+        data_geral = mesclar_por_id(ant_geral, data_geral, "db-id")
+        data_itens = mesclar_por_id(ant_itens, data_itens, "db-id")
+        data_feedback = mesclar_por_id(ant_feedback, data_feedback, "db_id")
+        report.append(
+            f"  Mescla: histórico mantido ({len(ant_geral)} respostas já gravadas); "
+            f"{n_rot} rótulo(s) de turma atualizado(s)."
+        )
         # Só Pós-Med: aplicado DEPOIS da mescla, para limpar também o histórico já gravado.
         data_geral, data_itens, data_feedback, fora = filtrar_posmed(data_geral, data_itens, data_feedback)
         if fora:

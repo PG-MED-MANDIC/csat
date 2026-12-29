@@ -1,5 +1,7 @@
 """Mescla incremental dos datasets do csat, para nunca perder histórico.
 
+A mescla roda sempre, com ou sem Typeform: a exportação do Indecx só traz os últimos 365 dias.
+
 Até aqui o pipeline regravava DATA_GERAL/DATA_ITENS/DATA_FEEDBACK inteiros a partir da exportação do
 dia do Indecx. Com o Typeform não há exportação completa: cada resposta é nova. Então o resultado
 do dia é MESCLADO com o que já está em data.js: as linhas existentes cujo id aparece no lote novo
